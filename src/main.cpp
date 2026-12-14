@@ -7,6 +7,7 @@
 #include "plateau.hpp"
 #include "snake.hpp"
 #include "affichage.hpp"
+#include "nourriture.hpp"
 
 int main() {
     Plateau plateau;
@@ -16,7 +17,7 @@ int main() {
 
     Snake snake;
     initSnake(snake, plateau.width / 2, plateau.height / 2, 3);
-    Position nourriture = {5, 5};
+    Position nourriture = spawn_food(plateau, snake);
 
     terminal_ctrl::RawModeGuard raw_mode {};
     terminal_ctrl::save_default_attributes();
@@ -24,6 +25,7 @@ int main() {
     terminal_ctrl::clear_screen();
     terminal_ctrl::set_cursor_position(1, 1);
     draw(plateau, snake, nourriture);
+    std::cout << "Score : " << snake.score << std::flush;
 
     bool running {true};
     while (running) {
@@ -42,21 +44,31 @@ int main() {
         }
         if (!running) break;
 
-        deplacerSnake(snake, false);
+        bool mange {false};
+        if (prochaineTete(snake) == nourriture) {
+            mange = true;
+        }
+
+        deplacerSnake(snake, mange);
         if (estMur(plateau, snake.body[0]) || collisionCorps(snake)) {
             running = false;
             break;
         }
 
+        if (mange) {
+            snake.score++;
+            nourriture = spawn_food(plateau, snake);
+        }
+
         terminal_ctrl::set_cursor_position(1, 1);
         draw(plateau, snake, nourriture);
-        std::cout << std::flush;
+        std::cout << "Score : " << snake.score << "   " << std::flush;
         std::this_thread::sleep_for(std::chrono::milliseconds(150));
     }
 
     terminal_ctrl::restore_default_attributes();
     terminal_ctrl::set_cursor_visibility(true);
     terminal_ctrl::clear_screen();
-    std::cout << "Game over !\n";
+    std::cout << "Game over ! Score : " << snake.score << '\n';
     return 0;
 }
