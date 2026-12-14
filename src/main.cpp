@@ -4,16 +4,26 @@
 #include <thread>
 #include <terminal_ctrl.hpp>
 #include "position.hpp"
+#include "plateau.hpp"
 #include "snake.hpp"
+#include "affichage.hpp"
 
 int main() {
+    Plateau plateau;
+    plateau.width = 20;
+    plateau.height = 20;
+    plateau.construireMurs();
+
     Snake snake;
-    initSnake(snake, 10, 10, 3);
+    initSnake(snake, plateau.width / 2, plateau.height / 2, 3);
+    Position nourriture = {5, 5};
 
     terminal_ctrl::RawModeGuard raw_mode {};
     terminal_ctrl::save_default_attributes();
     terminal_ctrl::set_cursor_visibility(false);
     terminal_ctrl::clear_screen();
+    terminal_ctrl::set_cursor_position(1, 1);
+    draw(plateau, snake, nourriture);
 
     bool running {true};
     while (running) {
@@ -33,13 +43,20 @@ int main() {
         if (!running) break;
 
         deplacerSnake(snake, false);
-        terminal_ctrl::set_cursor_position(snake.body[0].x + 1, snake.body[0].y + 1);
-        std::cout << 'O' << std::flush;
+        if (estMur(plateau, snake.body[0]) || collisionCorps(snake)) {
+            running = false;
+            break;
+        }
+
+        terminal_ctrl::set_cursor_position(1, 1);
+        draw(plateau, snake, nourriture);
+        std::cout << std::flush;
         std::this_thread::sleep_for(std::chrono::milliseconds(150));
     }
 
     terminal_ctrl::restore_default_attributes();
     terminal_ctrl::set_cursor_visibility(true);
     terminal_ctrl::clear_screen();
+    std::cout << "Game over !\n";
     return 0;
 }
