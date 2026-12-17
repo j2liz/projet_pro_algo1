@@ -1,0 +1,7 @@
+# Snake
+
+J'ai fait ce jeu Snake en C++ dans le terminal avec CMake et la librairie terminal_ctrl (récupérée automatiquement par FetchContent). Il a été testé sur macOS (arm64). Pour le compiler et le lancer, il suffit de faire `cmake -B build`, puis `cmake --build build` et `./build/snake`.
+
+Pour éviter de tout mettre dans un seul fichier, j'ai découpé le code dans `src/` : `position` et `random` gèrent les coordonnées et l'aléatoire, `snake` s'occupe du corps, des déplacements et des collisions avec soi-même, `plateau` gère la taille de la grille et les murs (bordures et obstacles internes), `nourriture` place les points sur des cases libres et `affichage` s'occupe du rendu dans le terminal. Le fichier `main.cpp` regroupe les menus de départ, la lecture des touches (flèches ou ZQSD, Échap pour quitter), la boucle principale et la fin de partie.
+
+En plus du jeu de base, j'ai ajouté des menus au lancement pour choisir la taille du plateau, le niveau (avec des murs internes) et la vitesse, ainsi qu'un compteur de score et un écran de fin avant de fermer. Le principal souci rencontré a été le scintillement en redessinant tout le plateau à chaque tour, que j'ai réglé en mettant à jour seulement l'ancienne tête, la nouvelle tête, la nourriture quand elle est mangée et le score. J'ai aussi dû vérifier les cases libres pour que la nourriture n'apparaisse pas sur un mur ou sur le serpent, nettoyer `std::cin` pour éviter les boucles en cas de mauvaise saisie dans les menus et bien restaurer l'état du terminal en quittant.
